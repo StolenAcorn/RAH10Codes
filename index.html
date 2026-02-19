@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>10-Code Quiz (A/B/C/D)</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin:0; background:#0b1220; color:#e9eefc; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 18px; }
+    .card { background:#121c33; border:1px solid #243257; border-radius:14px; padding:16px; margin:12px 0; }
+    h1 { margin: 6px 0 10px; font-size: 26px; }
+    .muted { color:#b6c2e6; }
+    .big { font-size: 22px; font-weight: 750; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    button { width: 100%; text-align:left; background:#1b2a4d; color:#e9eefc; border:1px solid #2d4274;
+      border-radius:12px; padding:12px; cursor:pointer; font-size: 16px; }
+    button:hover { filter: brightness(1.07); }
+    button:disabled { opacity: 0.7; cursor: not-allowed; }
+    .grid { display:grid; gap:10px; margin-top: 12px; }
+    .pill { padding:6px 10px; border:1px solid #2d4274; border-radius:999px; background:#0e1730; }
+    .ok { color:#7dffb0; font-weight: 700; }
+    .no { color:#ff9aa2; font-weight: 700; }
+    .next { width:auto; text-align:center; }
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background:#0e1730; border:1px solid #2d4274; padding:2px 6px; border-radius:8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>10-Code Quiz</h1>
+
+    <div class="row muted">
+      <span class="pill">Question: <span id="qNum">1</span></span>
+      <span class="pill">Score: <span id="score">0</span>/<span id="total">0</span></span>
+      <span class="pill">Shortcut: <span class="kbd">A</span> <span class="kbd">B</span> <span class="kbd">C</span> <span class="kbd">D</span></span>
+    </div>
+
+    <div class="card">
+      <div class="muted" id="questionLabel">Question 1</div>
+      <div class="big" id="questionText">What is 10-5?</div>
+
+      <div class="grid" id="choices"></div>
+
+      <div style="margin-top:12px;" id="feedback" class="muted">—</div>
+
+      <div class="row" style="margin-top:12px;">
+        <button class="next" id="nextBtn">Next</button>
+        <button class="next" id="restartBtn">Restart</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ✅ Put your codes here (you can add more later)
+  const CODES = [
+
+  // General Codes
+  { code: "10-0", meaning: "Radio Check" },
+  { code: "10-1", meaning: "Reception Poor" },
+  { code: "10-2", meaning: "Reception Good" },
+  { code: "10-3", meaning: "Radio Silence / O.K. to Transmit?" },
+  { code: "10-4", meaning: "Acknowledge" },
+  { code: "10-5", meaning: "All Okay / Patrol Complete / Under Control" },
+  { code: "10-6", meaning: "Stand By / Busy" },
+  { code: "10-7", meaning: "Out of Service (reports/break)" },
+  { code: "10-8", meaning: "Back In Service" },
+  { code: "10-9", meaning: "Repeat" },
+  { code: "10-10", meaning: "Negative" },
+  { code: "10-11", meaning: "Cash Escort" },
+  { code: "10-12", meaning: "Intoxicated / Alcohol Beverage" },
+  { code: "10-13", meaning: "Drug Use Subject / Drugs" },
+  { code: "10-14", meaning: "Aggressive Behavior (Verbal)" },
+  { code: "10-15", meaning: "Aggression Escalating (Posturing)" },
+  { code: "10-16", meaning: "Assault (No Weapon)" },
+  { code: "10-17", meaning: "Arrested Subject" },
+  { code: "10-18", meaning: "Urgent" },
+  { code: "10-19", meaning: "Go To Location" },
+  { code: "10-19 STAT", meaning: "Go To Location STAT" },
+  { code: "10-20", meaning: "Location" },
+  { code: "10-21", meaning: "Phone Call" },
+  { code: "10-22", meaning: "Patient Assist" },
+  { code: "10-23", meaning: "Contagious Disease(s)" },
+  { code: "10-24", meaning: "Mental Health Patient (Certified Patient)" },
+  { code: "10-25", meaning: "Patient Restrained (Mechanicals, Soft, Magnetic)" },
+  { code: "10-26", meaning: "Back Up Required (Non-Stat)" },
+  { code: "10-27", meaning: "Patrol" },
+  { code: "10-28", meaning: "Media" },
+  { code: "10-29", meaning: "Baby Apprehension" },
+  { code: "10-30", meaning: "License Plate Check" },
+  { code: "10-31", meaning: "Name Check Through Police/AHS" },
+  { code: "10-32", meaning: "Disturbance" },
+  { code: "10-33", meaning: "Use Caution" },
+  { code: "10-34", meaning: "Theft" },
+  { code: "10-36", meaning: "Person/Vehicle Under Surveillance" },
+  { code: "10-37", meaning: "Property Damage / Vandalism" },
+  { code: "10-38", meaning: "Unwanted Visitor" },
+  { code: "10-39", meaning: "Suspected Gang Member / Activity" },
+  { code: "10-40", meaning: "Suspicious Person" },
+  { code: "10-41", meaning: "Suspicious Vehicle" },
+  { code: "10-44", meaning: "Checking On Person / Vehicle" },
+  { code: "10-45", meaning: "Domestic Situation" },
+  { code: "10-46", meaning: "Sexual Assault" },
+  { code: "10-47", meaning: "Trespassed Person" },
+  { code: "10-50", meaning: "Door Lock" },
+  { code: "10-51", meaning: "Door Unlock" },
+  { code: "10-52", meaning: "Escort (Oscar/Papa/Mike) Object/Person/Mental Health" },
+  { code: "10-53", meaning: "Morgue Duties In/Out" },
+  { code: "10-56", meaning: "Smoking Policy Violation" },
+  { code: "10-61", meaning: "Fatality" },
+  { code: "10-67", meaning: "Accident / Injury Person" },
+  { code: "10-68", meaning: "Accident / Injury Vehicle Involvement" },
+  { code: "10-70", meaning: "Update Status (Are You OK?)" },
+  { code: "10-71", meaning: "Fire Truck" },
+  { code: "10-72", meaning: "Police Required (Non-Stat)" },
+  { code: "10-73", meaning: "Tow Truck Required" },
+  { code: "10-74", meaning: "S.T.A.R.S. (Helicopter In/Outbound)" },
+  { code: "10-75", meaning: "Ambulance Required" },
+  { code: "10-90", meaning: "Information Given" },
+  { code: "10-91", meaning: "Patient / Person Located" },
+  { code: "10-93", meaning: "Not Required / Situation Resolved" },
+  { code: "10-95", meaning: "STAT Call Arrival (Location)" },
+
+  // History Codes (10-80)
+  { code: "10-80 (Bravo-Echo)", meaning: "Break And Enter" },
+  { code: "10-80 (Charlie)", meaning: "Combative" },
+  { code: "10-80 (Delta)", meaning: "Drugs" },
+  { code: "10-80 (Foxtrot)", meaning: "Fraud" },
+  { code: "10-80 (Papa)", meaning: "Psych History" },
+  { code: "10-80 (Romeo)", meaning: "Robbery" },
+  { code: "10-80 (Sierra)", meaning: "Sexual Offenses" },
+  { code: "10-80 (Tango)", meaning: "Theft" },
+  { code: "10-80 (Victor)", meaning: "Violence" },
+  { code: "10-80 (Whiskey)", meaning: "Weapons" },
+
+  // Emergency Codes
+  { code: "10-100", meaning: "Immediate Assistance" },
+  { code: "10-200", meaning: "Immediate Police Assistance" },
+  { code: "10-300", meaning: "Weapon Incident" },
+  { code: "10-300 (Bravo)", meaning: "Weapon - Blunt" },
+  { code: "10-300 (Echo)", meaning: "Weapon - Edged" },
+  { code: "10-300 (Foxtrot)", meaning: "Weapon - Firearm" },
+  { code: "10-400", meaning: "Assault With Weapon" },
+  { code: "10-500", meaning: "Robbery In Progress" },
+  { code: "10-600", meaning: "Hostage" },
+  { code: "10-700", meaning: "Suicide Attempt In Progress" }
+
+];
+
+  const qNumEl = document.getElementById("qNum");
+  const scoreEl = document.getElementById("score");
+  const totalEl = document.getElementById("total");
+  const questionLabelEl = document.getElementById("questionLabel");
+  const questionTextEl = document.getElementById("questionText");
+  const choicesEl = document.getElementById("choices");
+  const feedbackEl = document.getElementById("feedback");
+  const nextBtn = document.getElementById("nextBtn");
+  const restartBtn = document.getElementById("restartBtn");
+
+  let questionNumber = 1;
+  let score = 0;
+  let total = 0;
+  let current = null; // { correctMeaning, options: [{letter,text,isCorrect}] }
+  let answered = false;
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for (let i=a.length-1; i>0; i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function pickRandom(arr){
+    return arr[Math.floor(Math.random()*arr.length)];
+  }
+
+  function makeQuestion(){
+    answered = false;
+    feedbackEl.textContent = "—";
+    choicesEl.innerHTML = "";
+
+    const item = pickRandom(CODES); // pick a random code each question
+    const correctMeaning = item.meaning;
+
+    // Build 3 wrong answers from other meanings
+    const wrongs = shuffle(CODES.filter(x => x.code !== item.code).map(x => x.meaning)).slice(0, 3);
+
+    // Combine + shuffle
+    const all = shuffle([correctMeaning, ...wrongs]);
+
+    const letters = ["A", "B", "C", "D"];
+    const options = all.map((text, i) => ({
+      letter: letters[i],
+      text,
+      isCorrect: text === correctMeaning
+    }));
+
+    current = { code: item.code, correctMeaning, options };
+
+    // Render question
+    qNumEl.textContent = questionNumber;
+    questionLabelEl.textContent = `Question ${questionNumber}`;
+    questionTextEl.textContent = `What is ${item.code}?`;
+
+    // Render buttons
+    options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.dataset.letter = opt.letter;
+      btn.textContent = `${opt.letter}) ${opt.text}`;
+      btn.onclick = () => choose(opt.letter);
+      choicesEl.appendChild(btn);
+    });
+  }
+
+  function choose(letter){
+    if (answered) return;
+    answered = true;
+
+    total++;
+    totalEl.textContent = total;
+
+    const picked = current.options.find(o => o.letter === letter);
+    if (!picked) return;
+
+    // disable all
+    [...choicesEl.querySelectorAll("button")].forEach(b => b.disabled = true);
+
+    if (picked.isCorrect){
+      score++;
+      scoreEl.textContent = score;
+      feedbackEl.innerHTML = `<span class="ok">Correct ✅</span> ${current.code} = ${current.correctMeaning}`;
+    } else {
+      const correct = current.options.find(o => o.isCorrect);
+      feedbackEl.innerHTML = `<span class="no">Wrong ❌</span> Correct answer is <span class="kbd">${correct.letter}</span>: ${current.correctMeaning}`;
+    }
+  }
+
+  nextBtn.onclick = () => {
+    questionNumber++;
+    makeQuestion();
+  };
+
+  restartBtn.onclick = () => {
+    questionNumber = 1;
+    score = 0;
+    total = 0;
+    scoreEl.textContent = "0";
+    totalEl.textContent = "0";
+    makeQuestion();
+  };
+
+  // Keyboard shortcuts: A/B/C/D
+  document.addEventListener("keydown", (e) => {
+    const k = e.key.toUpperCase();
+    if (["A","B","C","D"].includes(k)) choose(k);
+    if (k === "N") nextBtn.click(); // optional: N = next
+  });
+
+  // Start
+  makeQuestion();
+</script>
+</body>
+</html>
